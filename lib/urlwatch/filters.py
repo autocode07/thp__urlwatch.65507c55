@@ -217,13 +217,13 @@ class LegacyHooksPyFilter(FilterBase):
         return self.hooks is not None
 
     def filter(self, data, subfilter):
-        try:
-            result = self.hooks.filter(self.job.get_location(), data)
-            if result is None:
-                result = data
-            return result
-        except Exception as e:
-            logger.warning('Could not apply legacy hooks filter: %s', e)
+        if self.hooks is None:
+            return data
+    
+        if hasattr(self.hooks, 'filter'):
+            return self.hooks.filter(self.job, self.state, data)
+        else:
+            logger.warning('Legacy hooks file does not contain a "filter" function')
             return data
 
 
