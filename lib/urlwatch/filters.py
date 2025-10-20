@@ -622,20 +622,28 @@ class LxmlParser:
             return element
 
     def _orphaned(self, element):
+        """Check if an element has been orphaned (removed from the DOM tree)"""
         if isinstance(element, etree._ElementUnicodeResult):
+            # For text/tail/attribute results, check if the parent is orphaned
             parent = element.getparent()
-            if ((element.is_tail and parent.tail is None)
-                    or (element.is_text and parent.text is None)
-                    or (element.is_attribute and parent.attrib.get(element.attrname) is None)):
+            if parent is None:
                 return True
-            else:
-                element = parent
-        try:
-            tree = element.getroottree()
-            path = tree.getpath(element)
-            return element is not tree.xpath(path, namespaces=self.namespaces)[0]
-        except (ValueError, IndexError):
-            return True
+            return self._orphaned(parent)
+        else:
+            # For regular elements, check if it has no parent
+            # Root elements (with no parent) are not considered orphaned
+            parent = element.getparent()
+            if parent is None:
+                # If this element has no parent, it could be the root or orphaned
+                # We need to check if it's still connected to a document
+                # If the element has no document root, it's orphaned
+                try:
+                    root = element.getroottree().getroot()
+                    return element is not root
+                except AttributeError:
+                    # If getroottree() fails, the element is orphaned
+                    return True
+            return False
 
     def _get_filtered_elements(self):
         try:
