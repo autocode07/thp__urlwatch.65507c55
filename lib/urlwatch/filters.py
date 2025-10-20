@@ -605,21 +605,12 @@ class LxmlParser:
                     parent.text = parent.text + element.tail if parent.text else element.tail
             parent.remove(element)
 
-    def _reevaluate(self, element):
-        if self._orphaned(element):
-            return None
+    def _orphaned(self, element):
+        """Check if an element has been orphaned (removed from DOM tree)"""
         if isinstance(element, etree._ElementUnicodeResult):
-            parent = element.getparent()
-            if parent is None:
-                return element
-            if element.is_tail:
-                return parent.tail
-            elif element.is_text:
-                return parent.text
-            elif element.is_attribute:
-                return parent.attrib.get(element.attrname)
+            return element.getparent() is None
         else:
-            return element
+            return element.getparent() is None
 
     def _orphaned(self, element):
         if isinstance(element, etree._ElementUnicodeResult):
