@@ -340,9 +340,19 @@ class JsonFormatFilter(FilterBase):
     __default_subfilter__ = 'indentation'
 
     def filter(self, data, subfilter):
-        indentation = int(subfilter.get('indentation', 4))
-        parsed_json = json.loads(data)
-        return json.dumps(parsed_json, ensure_ascii=False, sort_keys=True, indent=indentation, separators=(',', ': '))
+        # Get indentation level, default to 2 if not specified
+        if isinstance(subfilter, dict):
+            indentation = subfilter.get('indentation', 2)
+        else:
+            # If subfilter is just a number (from default_subfilter), use it directly
+            indentation = subfilter if subfilter else 2
+    
+        # Parse the JSON data and reformat it with indentation
+        try:
+            parsed_json = json.loads(data)
+            return json.dumps(parsed_json, indent=indentation, ensure_ascii=False)
+        except json.JSONDecodeError as e:
+            raise ValueError(f'Invalid JSON data: {e}')
 
 
 class GrepFilter(FilterBase):
