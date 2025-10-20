@@ -659,8 +659,7 @@ class LxmlParser:
             selected_elems = root.xpath(self.expression, namespaces=self.namespaces)
             excluded_elems = root.xpath(self.exclude, namespaces=self.namespaces) if self.exclude else None
         if excluded_elems is not None:
-            for el in excluded_elems:
-                self._remove_element(el)
+            pass
         return [el for el in map(self._reevaluate, selected_elems) if el is not None]
 
     def get_filtered_data(self):
